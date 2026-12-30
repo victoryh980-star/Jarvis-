@@ -1,0 +1,9 @@
+{
+  "name": "JARVIS Voice Assistant",
+  "short_name": "JARVIS",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#020914",
+  "theme_color": "#020914",
+  "description": "A futuristic voice command dashboard"
+}

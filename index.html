@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#020914">
+<title>JARVIS Assistant</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{color-scheme:dark;--blue:#28baff;--cyan:#7de5ff;--green:#43ffad}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 42%,#07345a 0,#041629 34%,#01060d 75%);font-family:Arial,sans-serif;color:#dff8ff;min-height:100vh}
+main{max-width:900px;margin:auto;padding:22px 16px 34px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #167db5;padding:12px 4px}
+.brand{font-weight:800;letter-spacing:3px;color:var(--cyan)}.status{font-size:12px;color:var(--green);letter-spacing:1px}
+h1{text-align:center;font-size:clamp(34px,8vw,68px);letter-spacing:7px;margin:34px 0 4px;text-shadow:0 0 20px #149fff}
+.sub{text-align:center;color:#8acde9;font-size:12px;letter-spacing:2px}
+.core{width:min(62vw,280px);aspect-ratio:1;margin:30px auto 24px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#0b3553 0 35%,#041421 36% 49%,transparent 50%);border:2px solid #2abfff;box-shadow:0 0 22px #087cc9,inset 0 0 24px #087cc9}
+.core:before,.core:after{content:"";position:absolute;border-radius:50%;inset:12px;border:7px dashed #29baff;animation:spin 18s linear infinite}
+.core:after{inset:31px;border:2px solid #75e4ff;animation:spin 12s linear infinite reverse}
+.core span{font-size:18px;letter-spacing:3px;font-weight:bold;color:white;text-shadow:0 0 12px #2abfff;z-index:1}
+@keyframes spin{to{transform:rotate(360deg)}}.listening{animation:pulse 1s infinite alternate}@keyframes pulse{to{box-shadow:0 0 50px #24c8ff,inset 0 0 45px #087cc9}}
+.panel{border:1px solid #147eaf;background:#031525cc;border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 0 15px #005b8733}
+.output{min-height:64px;color:#bfeeff;line-height:1.5}.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{background:#062a43;color:#dff8ff;border:1px solid #2abfff;border-radius:9px;padding:13px 17px;font-weight:bold;letter-spacing:1px}
+button.primary{background:#0875a8;box-shadow:0 0 16px #087fc0}button:active{transform:scale(.98)}
+.small{font-size:12px;color:#83b8ce;line-height:1.5}.footer{text-align:center;color:#5789a2;font-size:11px;margin-top:22px}
+</style>
+</head>
+<body><main>
+<div class="top"><div class="brand">J.A.R.V.I.S.</div><div class="status" id="status">● STANDBY</div></div>
+<h1>JARVIS</h1><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+<div class="core" id="core"><span>J.A.R.V.I.S.</span></div>
+<div class="controls"><button class="primary" id="listen">START LISTENING</button><button id="stop">STOP</button></div>
+<div class="panel"><div class="small">VOICE INPUT</div><div class="output" id="heard">Tap Start Listening and speak a command.</div></div>
+<div class="panel"><div class="small">JARVIS RESPONSE</div><div class="output" id="reply">Good day. Systems are ready.</div></div>
+<div class="panel small"><b>TRY SAYING</b><br>“What time is it?” · “Open YouTube” · “Search for Roblox tips” · “Tell me a joke” · “What can you do?”</div>
+<div class="footer">VOICE RECOGNITION NEEDS A SUPPORTED BROWSER AND MICROPHONE PERMISSION</div>
+</main>
+<script>
+const statusEl=document.getElementById('status'), heard=document.getElementById('heard'), reply=document.getElementById('reply'), core=document.getElementById('core');
+function speak(t){reply.textContent=t;if('speechSynthesis' in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.rate=1;u.pitch=0.92;speechSynthesis.speak(u)}}
+function respond(raw){
+ const q=raw.toLowerCase().trim(); let answer='';
+ if(/\b(time|clock)\b/.test(q)) answer='The time is '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'.';
+ else if(/\b(date|today|day)\b/.test(q)) answer='Today is '+new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+'.';
+ else if(q.includes('open youtube')){answer='Opening YouTube.';window.open('https://www.youtube.com','_blank')}
+ else if(q.includes('open google')){answer='Opening Google.';window.open('https://www.google.com','_blank')}
+ else if(q.includes('open chatgpt')){answer='Opening ChatGPT.';window.open('https://chatgpt.com','_blank')}
+ else if(q.startsWith('search for ')||q.startsWith('search ')){let term=q.replace(/^search for |^search /,'');answer='Searching the web for '+term+'.';window.open('https://www.google.com/search?q='+encodeURIComponent(term),'_blank')}
+ else if(q.includes('your name')) answer='I am JARVIS, your personal voice assistant.';
+ else if(q.includes('what can you do')) answer='I can tell you the time and date, search the web, and open YouTube, Google, or ChatGPT.';
+ else if(q.includes('joke')) answer='Why did the computer get cold? It left its Windows open.';
+ else if(q.includes('hello')||q.includes('hi jarvis')) answer='Hello. How may I help you?';
+ else answer='I heard you say: '+raw+'. I can currently help with time, date, web search, and opening websites.';
+ speak(answer);
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition;
+if(SR){recognition=new SR();recognition.lang='en-US';recognition.continuous=false;recognition.interimResults=false;recognition.onstart=()=>{statusEl.textContent='● LISTENING';core.classList.add('listening')};recognition.onend=()=>{statusEl.textContent='● STANDBY';core.classList.remove('listening')};recognition.onerror=e=>{heard.textContent='Microphone error: '+e.error+'. Check permission and try again.'};recognition.onresult=e=>{let t=e.results[0][0].transcript;heard.textContent=t;respond(t)}}
+else{document.getElementById('listen').disabled=true;heard.textContent='Voice recognition is not supported in this browser. Try Chrome.'}
+document.getElementById('listen').onclick=()=>{if(recognition){try{recognition.start()}catch(e){}}};
+document.getElementById('stop').onclick=()=>{if(recognition)recognition.stop();if('speechSynthesis'in window)speechSynthesis.cancel();statusEl.textContent='● STANDBY';core.classList.remove('listening')};
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
